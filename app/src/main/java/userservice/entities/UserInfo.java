@@ -1,9 +1,6 @@
 package userservice.entities;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.PropertyNamingStrategy;
-import com.fasterxml.jackson.databind.annotation.JsonNaming;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -17,10 +14,10 @@ import lombok.*;
 @Table(name ="users")
 public class UserInfo {
 
+
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
-
 
     @JsonProperty("user_id")
     @NonNull
@@ -44,5 +41,18 @@ public class UserInfo {
 
     @JsonProperty("profile_pic")
     private String profilePic;
+    
+    @Override
+    public String toString() {
+        return "UserInfo{" +
+                "id=" + id +
+                ", userId='" + userId + '\'' +
+                ", firstName='" + firstName + '\'' +
+                ", lastName='" + lastName + '\'' +
+                ", phoneNumber=" + phoneNumber +
+                ", email='" + email + '\'' +
+                ", profilePic='" + profilePic + '\'' +
+                '}';
+    }
 
 }

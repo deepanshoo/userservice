@@ -2,7 +2,6 @@ package userservice.deserializer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.kafka.common.serialization.Deserializer;
-import org.springframework.security.core.userdetails.User;
 import userservice.entities.UserInfoDto;
 
 import java.util.Map;
@@ -16,11 +15,15 @@ public class UserInfoDeserializer implements Deserializer<UserInfoDto>
 
     @Override
     public UserInfoDto deserialize(String arg0, byte[] arg1) {
+        System.out.println("=== DESERIALIZING MESSAGE ===");
+        System.out.println("Raw message: " + new String(arg1));
         ObjectMapper mapper = new ObjectMapper();
         UserInfoDto user = null;
         try {
             user = mapper.readValue(arg1, UserInfoDto.class);
+            System.out.println("Deserialized successfully: " + user);
         } catch (Exception e) {
+            System.out.println("DESERIALIZATION FAILED:");
             e.printStackTrace();
         }
         return user;

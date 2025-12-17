@@ -17,14 +17,31 @@ public class AuthServiceConsumer
     private UserService userService;
 
 
-    @KafkaListener(topics = "${spring.kafka.topic-json.name}", groupId = "${spring.kafka.consumer.group-id}")
+    @KafkaListener(topics = "user_service", groupId = "userinfo-consumer-group-v2")
     public void listen(UserInfoDto eventData) {
+        System.out.println("=== KAFKA MESSAGE RECEIVED ===");
+        System.out.println("EventData: " + eventData);
+        
+        if (eventData == null) {
+            System.err.println("Received null event data!");
+            return;
+        }
+        
+        System.out.println("UserId: " + eventData.getUserId());
+        System.out.println("FirstName: " + eventData.getFirstName());
+        System.out.println("LastName: " + eventData.getLastName());
+        System.out.println("Email: " + eventData.getEmail());
+        System.out.println("PhoneNumber: " + eventData.getPhoneNumber());
+        
         try{
             // Todo: Make it transactional, to handle idempotency and validate email, phoneNumber etc using redis distributed lock
-            userService.createOrUpdateUser(eventData);
+            UserInfoDto result = userService.createOrUpdateUser(eventData);
+            System.out.println("=== USER CREATED SUCCESSFULLY ===");
+            System.out.println("Created user: " + result);
         }catch(Exception ex){
+            System.err.println("=== EXCEPTION IN USER SERVICE ===");
             ex.printStackTrace();
-            System.out.println("AuthServiceConsumer: Exception is thrown while consuming kafka event");
+            System.err.println("AuthServiceConsumer: Exception is thrown while consuming kafka event: " + ex.getMessage());
         }
     }
 

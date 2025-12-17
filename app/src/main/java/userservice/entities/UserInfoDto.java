@@ -2,15 +2,14 @@ package userservice.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
 import lombok.*;
 
 @Getter
 @Setter
-@JsonNaming(PropertyNamingStrategy.SnakeCaseStrategy.class)
+@JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -18,8 +17,10 @@ public class UserInfoDto {
 
 
     @JsonProperty("user_id")
-    @NonNull
     private String userId;
+    
+    @JsonProperty("username")
+    private String username;
 
     @JsonProperty("first_name")
     @NonNull
@@ -42,12 +43,26 @@ public class UserInfoDto {
 
     public UserInfo transformToUserInfo(){
         return UserInfo.builder()
+                .userId(userId != null ? userId : username)
                 .firstName(firstName)
                 .lastName(lastName)
                 .phoneNumber(phoneNumber)
                 .email(email)
                 .profilePic(profilePic)
                 .build();
+    }
+    
+    @Override
+    public String toString() {
+        return "UserInfoDto{" +
+                "userId='" + userId + '\'' +
+                ", username='" + username + '\'' +
+                ", firstName='" + firstName + '\'' +
+                ", lastName='" + lastName + '\'' +
+                ", phoneNumber=" + phoneNumber +
+                ", email='" + email + '\'' +
+                ", profilePic='" + profilePic + '\'' +
+                '}';
     }
 
 }

@@ -19,7 +19,19 @@ public class UserService
     private final UserRepository userRepository;
 
     public UserInfoDto createOrUpdateUser(UserInfoDto userInfoDto){
+        System.out.println("=== CREATING/UPDATING USER ===");
+        System.out.println("Input UserInfoDto: " + userInfoDto);
+        
+        if (userInfoDto == null) {
+            throw new IllegalArgumentException("UserInfoDto cannot be null");
+        }
+        
+        if (userInfoDto.getUserId() == null) {
+            throw new IllegalArgumentException("UserId cannot be null");
+        }
+        
         UnaryOperator<UserInfo> updatingUser = existingUser -> {
+            System.out.println("Updating existing user: " + existingUser.getUserId());
             existingUser.setFirstName(userInfoDto.getFirstName());
             existingUser.setLastName(userInfoDto.getLastName());
             existingUser.setPhoneNumber(userInfoDto.getPhoneNumber());
@@ -28,16 +40,22 @@ public class UserService
             return userRepository.save(existingUser);
         };
 
-
         Supplier<UserInfo> createUser = () -> {
-            return userRepository.save(userInfoDto.transformToUserInfo());
+            System.out.println("Creating new user with ID: " + userInfoDto.getUserId());
+            UserInfo newUser = userInfoDto.transformToUserInfo();
+            System.out.println("Transformed UserInfo: " + newUser);
+            return userRepository.save(newUser);
         };
 
         UserInfo userInfo = userRepository.findByUserId(userInfoDto.getUserId())
                 .map(updatingUser)
                 .orElseGet(createUser);
+                
+        System.out.println("Final saved user: " + userInfo);
+        
         return new UserInfoDto(
                 userInfo.getUserId(),
+                null,
                 userInfo.getFirstName(),
                 userInfo.getLastName(),
                 userInfo.getPhoneNumber(),
@@ -54,12 +72,21 @@ public class UserService
         UserInfo userInfo = userInfoDtoOpt.get();
         return new UserInfoDto(
                 userInfo.getUserId(),
+                null,
                 userInfo.getFirstName(),
                 userInfo.getLastName(),
                 userInfo.getPhoneNumber(),
                 userInfo.getEmail(),
                 userInfo.getProfilePic()
         );
+    }
+
+    public void deleteUser(String userId) {
+        userRepository.findByUserId(userId).ifPresent(userRepository::delete);
+    }
+
+    public void deleteAllUsers() {
+        userRepository.deleteAll();
     }
 
 }
